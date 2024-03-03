@@ -2,6 +2,8 @@
 const apiKey = 'API-KEY';
 
 // DOM elements
+const searchBox = document.querySelector('.search input');
+const searchBtn = document.querySelector('.search button');
 const todayInfo = document.querySelector('.today-info');
 const todayWeatherIcon = document.querySelector('.today-weather i');
 const todayTemp = document.querySelector('.weather-temp');
@@ -92,4 +94,9 @@ async function fetchWeatherData(location) {
 document.addEventListener('DOMContentLoaded', async () => {
     const defaultLocation = 'haldwani';
     await fetchWeatherData(defaultLocation);
+});
+
+searchBtn.addEventListener("click", async () => {
+    const enteredLocation = searchBox.value;
+    await fetchWeatherData(enteredLocation);
 });
