@@ -82,6 +82,18 @@ async function fetchWeatherData(location) {
                 <span class="value">${todayWindSpeed}</span>
             </div>
         `;
+        saveWeatherData(location, {
+            city: data.city.name,
+            country: data.city.country,
+            date: currentDateString,
+            day: currentDay,
+            todayWeather: todayWeather,
+            todayTemperature: todayTemperature,
+            todayWeatherIconCode: todayWeatherIconCode,
+            todayPressure: todayPressure,
+            todayHumidity: todayHumidity,
+            todayWindSpeed: todayWindSpeed
+        });
 
     } catch (error) {
         console.error(error);
@@ -91,12 +103,69 @@ async function fetchWeatherData(location) {
     }
 }
 
+function saveWeatherData(location, data) {
+    const jsonData = JSON.stringify(data);
+
+    const storageKey = location;
+    localStorage.setItem(storageKey, jsonData);
+}
+
+function checkCachedWeatherData(location) {
+    const cachedData = localStorage.getItem(location);
+    return cachedData ? JSON.parse(cachedData) : null;
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     const defaultLocation = 'haldwani';
-    await fetchWeatherData(defaultLocation);
+    const cachedData = checkCachedWeatherData(defaultLocation);
+
+    if (cachedData) {
+        displayWeatherData(cachedData);
+    } else {
+        await fetchWeatherData(defaultLocation);
+    }
 });
 
 searchBtn.addEventListener("click", async () => {
     const enteredLocation = searchBox.value;
-    await fetchWeatherData(enteredLocation);
+    const cachedData = checkCachedWeatherData(enteredLocation);
+
+    if (cachedData) {
+        displayWeatherData(cachedData);
+    } else {
+        await fetchWeatherData(enteredLocation);
+    }
 });
+
+function displayWeatherData(data) {
+    const todayWeather = data.todayWeather;
+    const todayTemperature = data.todayTemperature;
+    const todayWeatherIconCode = data.todayWeatherIconCode;
+
+    todayInfo.querySelector('h2').textContent = data.day;
+    todayInfo.querySelector('span').textContent = data.date;
+    todayWeatherIcon.className = `bx bx-${weatherIconMap[todayWeatherIconCode]}`;
+    todayTemp.textContent = todayTemperature;
+
+    const locationElement = document.querySelector('.today-info > div > span');
+    locationElement.textContent = `${data.city}, ${data.country}`;
+
+    const weatherDescriptionElement = document.querySelector('.today-weather > h3');
+    weatherDescriptionElement.textContent = todayWeather;
+
+    const dayInfoContainer = document.querySelector('.day-info');
+    dayInfoContainer.innerHTML = `
+        <div>
+            <span class="title">Pressure</span>
+            <span class="value">${data.todayPressure}</span>
+        </div>
+        <div>
+            <span class="title">Humidity</span>
+            <span class="value">${data.todayHumidity}</span>
+        </div>
+        <div>
+            <span class="title">Wind Speed</span>
+            <span class="value">${data.todayWindSpeed}</span>
+        </div>
+    `;
+}
