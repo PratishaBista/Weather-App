@@ -7,6 +7,7 @@ const searchBtn = document.querySelector('.search button');
 const todayInfo = document.querySelector('.today-info');
 const todayWeatherIcon = document.querySelector('.today-weather i');
 const todayTemp = document.querySelector('.weather-temp');
+const daysList = document.querySelector('.days-list');
 
 // Mapping OpenWeatherMap icon codes to Boxicons for weather icons
 const weatherIconMap = {
@@ -95,6 +96,10 @@ async function fetchWeatherData(location) {
             todayWindSpeed: todayWindSpeed
         });
 
+        if (location === 'haldwani') {
+            await displayPastWeatherData(location);
+        }
+
     } catch (error) {
         console.error(error);
 
@@ -108,6 +113,56 @@ function saveWeatherData(location, data) {
 
     const storageKey = location;
     localStorage.setItem(storageKey, jsonData);
+}
+
+async function displayPastWeatherData(location) {
+    try {
+        const response = await fetch(`pastWeather.php?location=${location}`);
+        const data = await response.json();
+        const daysToShow = 7; //showing last 7 days of past weather
+
+        document.querySelector(".days-list").innerText = `${location} Past Weather`;
+
+        let weekBoxHTML = "";
+
+        for (let i = 0; i < Math.min(daysToShow, data.length); i++) {
+            const iconClass = `bx bx-${weatherIconMap[data[i].Weather_Icon]}`;
+            const dayAbbreviation = data[i].Day_of_Week;
+            const dayTemp = `${Math.round(data[i].Temperature)}°C`;
+
+            weekBoxHTML += `
+                <li>
+                    <i class='${iconClass}'></i>
+                    <span>${dayAbbreviation}</span>
+                    <span class="day-temp">${dayTemp}</span>
+                </li>
+            `;
+        }
+
+        daysList.innerHTML = weekBoxHTML;
+
+        if (location === 'haldwani') {
+            savePastData(location, data);
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+function savePastData(location, data) {
+    const storageKey = `${location}_past`;
+    localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function showPastData(location) {
+    const pastData = localStorage.getItem(`${location}_past`);
+    const parsedData = JSON.parse(pastData);
+
+    if (parsedData) {
+        displayPastWeatherData(location); // Display past weather data
+    } else {
+        console.log("No past weather data found in localStorage.");
+    }
 }
 
 function checkCachedWeatherData(location) {
@@ -124,6 +179,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
         await fetchWeatherData(defaultLocation);
     }
+
+    showPastData(defaultLocation); // Show past data for the default location
 });
 
 searchBtn.addEventListener("click", async () => {
@@ -135,6 +192,8 @@ searchBtn.addEventListener("click", async () => {
     } else {
         await fetchWeatherData(enteredLocation);
     }
+
+    showPastData(enteredLocation); // Show past data for the entered location
 });
 
 function displayWeatherData(data) {
