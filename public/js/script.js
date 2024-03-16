@@ -116,7 +116,7 @@ function saveWeatherData(location, data) {
 
 async function displayPastWeatherData(location) {
     try {
-        const response = await fetch(`pastWeather.php?location=${location}`);
+        const response = await fetch(`api/pastWeather.php?location=${location}`);
         const data = await response.json();
         const daysToShow = 7; 
 
