@@ -43,19 +43,6 @@ function fetch_weather_data()
     }
 }
 
-function display_data()
-{
-    global $api_location;
-
-    $weather_data = fetch_weather_data();
-
-    if ($weather_data) {
-        echo json_encode($weather_data);
-    } else {
-        echo json_encode(["error" => "Unable to fetch weather data."]);
-    }
-}
-
 function connect_DB($api_location)
 {
     $servername = "DB_HOST";
