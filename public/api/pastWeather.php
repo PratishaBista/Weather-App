@@ -1,9 +1,10 @@
 <?php
+require_once __DIR__ . '/../../src/config.php';
+
 header('X-Content-Type-Options: nosniff');
-header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json');
 
-$apiKey = 'API_KEY';
+$apiKey = get_setting('OPENWEATHER_API_KEY');
 
 $api_location = "haldwani";
 
@@ -45,23 +46,16 @@ function fetch_weather_data()
 
 function connect_DB($api_location)
 {
-    $servername = "DB_HOST";
-    $username = "DB_USER";
-    $password = "DB_PASSWORD";
-    $dbname = "DB_NAME";
-
-    $conn = new mysqli($servername, $username, $password);
+    $conn = new mysqli(
+        get_setting('DB_HOST'),
+        get_setting('DB_USER'),
+        get_setting('DB_PASSWORD'),
+        get_setting('DB_NAME')
+    );
 
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
     }
-
-    $sql_create_db = "CREATE DATABASE IF NOT EXISTS $dbname";
-    if ($conn->query($sql_create_db) !== TRUE) {
-        echo "Error creating database: " . $conn->error;
-    }
-
-    $conn->select_db($dbname);
 
     $sql_create_table = "CREATE TABLE IF NOT EXISTS $api_location (
         id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,

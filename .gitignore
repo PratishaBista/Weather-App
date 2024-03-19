@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.log
+*.bundle
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

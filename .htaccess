@@ -1,0 +1,2 @@
+# Stops Apache (XAMPP) from showing the .env file and the .git folder
+RedirectMatch 404 "/\.(env|git)"
