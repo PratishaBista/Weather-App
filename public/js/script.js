@@ -1,8 +1,5 @@
 import { getIconClass } from './helpers.js';
 
-// OpenWeatherMap API key for fetching current weather data
-const apiKey = 'API-KEY';
-
 const defaultLocation = 'haldwani';
 
 const searchBox = document.querySelector('.search input');
@@ -17,29 +14,16 @@ const [pressureValue, humidityValue, windValue] = document.querySelectorAll('.da
 const daysList = document.querySelector('.days-list');
 
 async function fetchWeatherData(location) {
-    const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${location}&appid=${apiKey}&units=metric`;
-
     try {
-        const response = await fetch(apiUrl);
+        const response = await fetch(`api/weather.php?location=${encodeURIComponent(location)}`);
         const data = await response.json();
-        const today = data.list[0];
-        const currentDate = new Date();
 
-        const weatherData = {
-            city: data.city.name,
-            country: data.city.country,
-            date: currentDate.toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' }),
-            day: currentDate.toLocaleDateString('en', { weekday: 'long' }),
-            todayWeather: today.weather[0].description,
-            todayTemperature: `${Math.round(today.main.temp)}°C`,
-            todayWeatherIconCode: today.weather[0].icon,
-            todayPressure: `${today.main.pressure}mb`,
-            todayHumidity: `${today.main.humidity}%`,
-            todayWindSpeed: `${today.wind.speed} km/h`
-        };
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
 
-        displayWeatherData(weatherData);
-        saveWeatherData(location, weatherData);
+        displayWeatherData(data);
+        saveWeatherData(location, data);
     } catch (error) {
         console.error(error);
         alert(`Error: Location '${location}' not found.`);
@@ -47,15 +31,17 @@ async function fetchWeatherData(location) {
 }
 
 function displayWeatherData(data) {
-    todayDay.textContent = data.day;
-    todayDate.textContent = data.date;
+    const currentDate = new Date();
+
+    todayDay.textContent = currentDate.toLocaleDateString('en', { weekday: 'long' });
+    todayDate.textContent = currentDate.toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' });
     todayLocation.textContent = `${data.city}, ${data.country}`;
-    todayWeatherIcon.className = getIconClass(data.todayWeatherIconCode);
-    todayTemp.textContent = data.todayTemperature;
-    todayDescription.textContent = data.todayWeather;
-    pressureValue.textContent = data.todayPressure;
-    humidityValue.textContent = data.todayHumidity;
-    windValue.textContent = data.todayWindSpeed;
+    todayWeatherIcon.className = getIconClass(data.icon);
+    todayTemp.textContent = `${Math.round(data.temperature)}°C`;
+    todayDescription.textContent = data.condition;
+    pressureValue.textContent = `${data.pressure} mb`;
+    humidityValue.textContent = `${data.humidity}%`;
+    windValue.textContent = `${data.windSpeed} km/h`;
 }
 
 function saveWeatherData(location, data) {

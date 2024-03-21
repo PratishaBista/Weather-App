@@ -1,48 +1,10 @@
 <?php
-require_once __DIR__ . '/../../src/config.php';
+require_once __DIR__ . '/../../src/weather.php';
 
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: application/json');
 
-$apiKey = get_setting('OPENWEATHER_API_KEY');
-
 $api_location = "haldwani";
-
-function fetch_weather_data()
-{
-    global $api_location, $apiKey;
-
-    $url = "https://api.openweathermap.org/data/2.5/weather?q=$api_location&appid=$apiKey&units=metric";
-
-    $json_data = file_get_contents($url);
-    $response_data = json_decode($json_data);
-
-    if ($response_data === null || isset($response_data->cod) && $response_data->cod !== 200) {
-        return false; // Returns false to indicate an error
-    }
-
-    if ($response_data->cod === 200) {
-        $day_of_week = date('D');
-        $day_and_date = date('M j, Y');
-        $weather_condition = $response_data->weather[0]->description;
-        $weather_icon = $response_data->weather[0]->icon;
-        $temperature = $response_data->main->temp;
-        $pressure = $response_data->main->pressure;
-        $wind_speed = $response_data->wind->speed;
-        $humidity = $response_data->main->humidity;
-
-        return [
-            "Day_of_Week" => $day_of_week,
-            "Day_and_Date" => $day_and_date,
-            "Weather_Condition" => $weather_condition,
-            "Weather_Icon" => $weather_icon,
-            "Temperature" => $temperature,
-            "Pressure" => $pressure,
-            "Wind_Speed" => $wind_speed,
-            "Humidity" => $humidity
-        ];
-    }
-}
 
 function connect_DB($api_location)
 {
@@ -72,16 +34,16 @@ function connect_DB($api_location)
         echo "Error creating table: " . $conn->error;
     }
 
-    $weather_data = fetch_weather_data();
+    $weather_data = fetch_weather($api_location);
     if ($weather_data) {
-        $day_of_week = $weather_data["Day_of_Week"];
-        $day_and_date = $weather_data["Day_and_Date"];
-        $weather_condition = $weather_data["Weather_Condition"];
-        $weather_icon = $weather_data["Weather_Icon"];
-        $temperature = $weather_data["Temperature"];
-        $pressure = $weather_data["Pressure"];
-        $wind_speed = $weather_data["Wind_Speed"];
-        $humidity = $weather_data["Humidity"];
+        $day_of_week = date('D', strtotime($weather_data['date']));
+        $day_and_date = date('M j, Y', strtotime($weather_data['date']));
+        $weather_condition = $weather_data['condition'];
+        $weather_icon = $weather_data['icon'];
+        $temperature = $weather_data['temperature'];
+        $pressure = $weather_data['pressure'];
+        $wind_speed = $weather_data['windSpeed'];
+        $humidity = $weather_data['humidity'];
 
         $sql_select = "SELECT * FROM $api_location WHERE Day_of_Week = '$day_of_week'";
         $result = $conn->query($sql_select);
