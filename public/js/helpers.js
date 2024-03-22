@@ -23,3 +23,8 @@ const weatherIconMap = {
 export function getIconClass(iconCode) {
     return `bx bx-${weatherIconMap[iconCode] || 'cloud'}`;
 }
+
+// The API gives wind speed in m/s but the app shows km/h
+export function formatWindSpeed(metresPerSecond) {
+    return `${(metresPerSecond * 3.6).toFixed(1)} km/h`;
+}

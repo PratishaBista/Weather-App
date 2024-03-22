@@ -1,4 +1,4 @@
-import { getIconClass } from './helpers.js';
+import { formatWindSpeed, getIconClass } from './helpers.js';
 
 const defaultLocation = 'haldwani';
 
@@ -41,7 +41,7 @@ function displayWeatherData(data) {
     todayDescription.textContent = data.condition;
     pressureValue.textContent = `${data.pressure} mb`;
     humidityValue.textContent = `${data.humidity}%`;
-    windValue.textContent = `${data.windSpeed} km/h`;
+    windValue.textContent = formatWindSpeed(data.windSpeed);
 }
 
 function saveWeatherData(location, data) {
