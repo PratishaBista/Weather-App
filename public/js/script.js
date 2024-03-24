@@ -1,4 +1,4 @@
-import { formatWindSpeed, getIconClass } from './helpers.js';
+import { formatWindSpeed, getIconClass, getStorageKey, isFresh } from './helpers.js';
 
 const defaultLocation = 'haldwani';
 
@@ -44,13 +44,23 @@ function displayWeatherData(data) {
     windValue.textContent = formatWindSpeed(data.windSpeed);
 }
 
-function saveWeatherData(location, data) {
-    localStorage.setItem(location, JSON.stringify(data));
+function saveWeatherData(location, weather) {
+    try {
+        localStorage.setItem(getStorageKey(location), JSON.stringify({ savedAt: Date.now(), weather }));
+    } catch (error) {
+        // The app still works if the browser does not allow local storage
+        console.error(error);
+    }
 }
 
 function checkCachedWeatherData(location) {
-    const cachedData = localStorage.getItem(location);
-    return cachedData ? JSON.parse(cachedData) : null;
+    try {
+        const cachedData = JSON.parse(localStorage.getItem(getStorageKey(location)));
+        return cachedData && isFresh(cachedData.savedAt) ? cachedData.weather : null;
+    } catch (error) {
+        console.error(error);
+        return null;
+    }
 }
 
 async function displayPastWeatherData(location) {

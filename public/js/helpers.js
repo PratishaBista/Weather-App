@@ -28,3 +28,15 @@ export function getIconClass(iconCode) {
 export function formatWindSpeed(metresPerSecond) {
     return `${(metresPerSecond * 3.6).toFixed(1)} km/h`;
 }
+
+// Saved weather is only used for 10 minutes
+const CACHE_TIME = 10 * 60 * 1000;
+
+export function isFresh(savedAt, now = Date.now()) {
+    return Number.isFinite(savedAt) && now >= savedAt && now - savedAt < CACHE_TIME;
+}
+
+// "Delhi" and " delhi " should use the same saved weather
+export function getStorageKey(location) {
+    return `weather_${location.trim().toLowerCase()}`;
+}
