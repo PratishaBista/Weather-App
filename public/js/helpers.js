@@ -40,3 +40,8 @@ export function isFresh(savedAt, now = Date.now()) {
 export function getStorageKey(location) {
     return `weather_${location.trim().toLowerCase()}`;
 }
+
+// "2024-02-14" becomes "Wed"
+export function getShortDay(date) {
+    return new Date(`${date}T00:00:00`).toLocaleDateString('en', { weekday: 'short' });
+}

@@ -1,4 +1,4 @@
-import { formatWindSpeed, getIconClass, getStorageKey, isFresh } from './helpers.js';
+import { formatWindSpeed, getIconClass, getShortDay, getStorageKey, isFresh } from './helpers.js';
 
 const defaultLocation = 'haldwani';
 
@@ -68,10 +68,10 @@ async function displayPastWeatherData(location) {
         const response = await fetch(`api/pastWeather.php?location=${location}`);
         const data = await response.json();
 
-        daysList.innerHTML = data.slice(0, 7).map((day) => `
+        daysList.innerHTML = data.map((day) => `
             <li>
                 <i class="${getIconClass(day.Weather_Icon)}"></i>
-                <span>${day.Day_of_Week}</span>
+                <span>${getShortDay(day.Weather_Date)}</span>
                 <span class="day-temp">${Math.round(day.Temperature)}°C</span>
             </li>
         `).join('');
