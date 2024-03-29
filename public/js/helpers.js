@@ -45,3 +45,8 @@ export function getStorageKey(location) {
 export function getShortDay(date) {
     return new Date(`${date}T00:00:00`).toLocaleDateString('en', { weekday: 'short' });
 }
+
+// Past weather is only saved for Haldwani
+export function hasPastWeather(location) {
+    return location.split(',')[0].trim().toLowerCase() === 'haldwani';
+}

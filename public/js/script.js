@@ -1,4 +1,4 @@
-import { formatWindSpeed, getIconClass, getShortDay, getStorageKey, isFresh } from './helpers.js';
+import { formatWindSpeed, getIconClass, getShortDay, getStorageKey, hasPastWeather, isFresh } from './helpers.js';
 
 const defaultLocation = 'haldwani';
 
@@ -11,6 +11,7 @@ const todayWeatherIcon = document.querySelector('.today-weather i');
 const todayTemp = document.querySelector('.weather-temp');
 const todayDescription = document.querySelector('.today-weather > h3');
 const [pressureValue, humidityValue, windValue] = document.querySelectorAll('.day-info .value');
+const pastTitle = document.querySelector('.past-title');
 const daysList = document.querySelector('.days-list');
 
 async function fetchWeatherData(location) {
@@ -64,8 +65,17 @@ function checkCachedWeatherData(location) {
 }
 
 async function displayPastWeatherData(location) {
+    daysList.innerHTML = '';
+
+    if (!hasPastWeather(location)) {
+        pastTitle.textContent = 'Past weather is only saved for Haldwani';
+        return;
+    }
+
+    pastTitle.textContent = 'Haldwani Past Weather';
+
     try {
-        const response = await fetch(`api/pastWeather.php?location=${location}`);
+        const response = await fetch('api/pastWeather.php');
         const data = await response.json();
 
         daysList.innerHTML = data.map((day) => `
@@ -89,9 +99,7 @@ async function loadWeather(location) {
         await fetchWeatherData(location);
     }
 
-    if (location === defaultLocation) {
-        await displayPastWeatherData(location);
-    }
+    await displayPastWeatherData(location);
 }
 
 searchBtn.addEventListener('click', () => loadWeather(searchBox.value));
