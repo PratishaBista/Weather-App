@@ -12,23 +12,37 @@ const todayTemp = document.querySelector('.weather-temp');
 const todayDescription = document.querySelector('.today-weather > h3');
 const [pressureValue, humidityValue, windValue] = document.querySelectorAll('.day-info .value');
 const pastTitle = document.querySelector('.past-title');
+const message = document.querySelector('.message');
 const daysList = document.querySelector('.days-list');
 
-async function fetchWeatherData(location) {
+// Gets JSON from one of the PHP files. Throws an error with a message for the user.
+async function getJson(url) {
+    let response;
+    let data;
+
     try {
-        const response = await fetch(`api/weather.php?location=${encodeURIComponent(location)}`);
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error);
-        }
-
-        displayWeatherData(data);
-        saveWeatherData(location, data);
+        response = await fetch(url);
+        data = await response.json();
     } catch (error) {
         console.error(error);
-        alert(`Error: Location '${location}' not found.`);
+        throw new Error('Could not connect to the server. Please try again.');
     }
+
+    if (!response.ok) {
+        throw new Error(data.error || 'Something went wrong. Please try again.');
+    }
+
+    return data;
+}
+
+async function fetchWeatherData(location) {
+    const data = await getJson(`api/weather.php?location=${encodeURIComponent(location)}`);
+    saveWeatherData(location, data);
+    return data;
+}
+
+function showMessage(text) {
+    message.textContent = text;
 }
 
 function displayWeatherData(data) {
@@ -75,8 +89,7 @@ async function displayPastWeatherData(location) {
     pastTitle.textContent = 'Haldwani Past Weather';
 
     try {
-        const response = await fetch('api/pastWeather.php');
-        const data = await response.json();
+        const data = await getJson('api/pastWeather.php');
 
         daysList.innerHTML = data.map((day) => `
             <li>
@@ -86,17 +99,19 @@ async function displayPastWeatherData(location) {
             </li>
         `).join('');
     } catch (error) {
-        console.error(error);
+        pastTitle.textContent = error.message;
     }
 }
 
 async function loadWeather(location) {
-    const cachedData = checkCachedWeatherData(location);
+    showMessage('');
 
-    if (cachedData) {
-        displayWeatherData(cachedData);
-    } else {
-        await fetchWeatherData(location);
+    try {
+        displayWeatherData(checkCachedWeatherData(location) || await fetchWeatherData(location));
+    } catch (error) {
+        // The city that was already on the page stays there
+        showMessage(error.message);
+        return;
     }
 
     await displayPastWeatherData(location);

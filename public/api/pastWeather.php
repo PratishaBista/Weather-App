@@ -7,11 +7,19 @@ header('Content-Type: application/json');
 
 $city = 'haldwani';
 
-$conn = connect_db();
-$weather = fetch_weather($city);
+try {
+    $conn = connect_db();
 
-if ($weather) {
-    save_past_weather($conn, $city, $weather);
+    try {
+        save_past_weather($conn, $city, fetch_weather($city));
+    } catch (WeatherException $error) {
+        // The days that are already saved can still be shown
+        error_log("Could not save today's weather: " . $error->getMessage());
+    }
+
+    echo json_encode(get_past_weather($conn, $city));
+} catch (mysqli_sql_exception $error) {
+    error_log('Database error: ' . $error->getMessage());
+    http_response_code(500);
+    echo json_encode(['error' => 'Past weather is not available right now.']);
 }
-
-echo json_encode(get_past_weather($conn, $city));

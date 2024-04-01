@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/config.php';
 
+// Has a message for the user, with the HTTP status as its code
+class WeatherException extends Exception
+{
+}
+
 // Keeps only the parts of the OpenWeatherMap response that the app uses
 function format_weather($data)
 {
@@ -20,21 +25,43 @@ function format_weather($data)
     ];
 }
 
-// Gets the current weather of a city. Returns false if it does not work.
-function fetch_weather($location)
+// Checks the response from OpenWeatherMap and gives back the weather
+function read_weather_response($json)
 {
-    $url = 'https://api.openweathermap.org/data/2.5/weather?' . http_build_query([
-        'q' => $location,
-        'appid' => get_setting('OPENWEATHER_API_KEY'),
-        'units' => 'metric',
-    ]);
+    $data = is_string($json) ? json_decode($json, true) : null;
+    $code = (int) ($data['cod'] ?? 0);
 
-    $json = @file_get_contents($url);
-    $data = $json === false ? null : json_decode($json, true);
+    if ($code === 404) {
+        throw new WeatherException('City not found. Please check the spelling.', 404);
+    }
 
-    if (!isset($data['cod']) || (int) $data['cod'] !== 200) {
-        return false;
+    if ($code !== 200 || !isset($data['main'], $data['weather'][0], $data['wind'], $data['name'])) {
+        // The real reason goes to the server log, not to the user
+        error_log("OpenWeatherMap request failed with code $code");
+        throw new WeatherException('The weather service is not available right now.', 502);
     }
 
     return format_weather($data);
+}
+
+// Gets the current weather of a city
+function fetch_weather($location)
+{
+    $api_key = get_setting('OPENWEATHER_API_KEY');
+
+    if ($api_key === '') {
+        error_log('OPENWEATHER_API_KEY is missing from the .env file');
+        throw new WeatherException('The weather service is not set up.', 500);
+    }
+
+    $url = 'https://api.openweathermap.org/data/2.5/weather?' . http_build_query([
+        'q' => $location,
+        'appid' => $api_key,
+        'units' => 'metric',
+    ]);
+
+    // ignore_errors lets us read the body of a 404 or 401 response
+    $context = stream_context_create(['http' => ['timeout' => 10, 'ignore_errors' => true]]);
+
+    return read_weather_response(@file_get_contents($url, false, $context));
 }
