@@ -2,8 +2,8 @@ import { formatWindSpeed, getIconClass, getShortDay, getStorageKey, hasPastWeath
 
 const defaultLocation = 'haldwani';
 
+const searchForm = document.querySelector('.search');
 const searchBox = document.querySelector('.search input');
-const searchBtn = document.querySelector('.search button');
 const todayDay = document.querySelector('.today-info h2');
 const todayDate = document.querySelector('.today-info > span');
 const todayLocation = document.querySelector('.today-info > div > span');
@@ -117,6 +117,17 @@ async function loadWeather(location) {
     await displayPastWeatherData(location);
 }
 
-searchBtn.addEventListener('click', () => loadWeather(searchBox.value));
+// A form also searches when Enter is pressed
+searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const location = searchBox.value.trim();
+
+    if (location === '') {
+        showMessage('Please enter a city name.');
+        return;
+    }
+
+    loadWeather(location);
+});
 
 loadWeather(defaultLocation);

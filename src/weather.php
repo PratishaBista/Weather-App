@@ -25,6 +25,22 @@ function format_weather($data)
     ];
 }
 
+// Checks the city name that the user typed
+function clean_location($location)
+{
+    $location = is_string($location) ? trim($location) : '';
+
+    if ($location === '') {
+        throw new WeatherException('Please enter a city name.', 400);
+    }
+
+    if (strlen($location) > 100) {
+        throw new WeatherException('That city name is too long.', 400);
+    }
+
+    return $location;
+}
+
 // Checks the response from OpenWeatherMap and gives back the weather
 function read_weather_response($json)
 {
