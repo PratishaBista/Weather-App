@@ -12,6 +12,7 @@ const todayTemp = document.querySelector('.weather-temp');
 const todayDescription = document.querySelector('.today-weather > h3');
 const [pressureValue, humidityValue, windValue] = document.querySelectorAll('.day-info .value');
 const pastTitle = document.querySelector('.past-title');
+const searchBtn = document.querySelector('.search button');
 const message = document.querySelector('.message');
 const daysList = document.querySelector('.days-list');
 
@@ -104,17 +105,19 @@ async function displayPastWeatherData(location) {
 }
 
 async function loadWeather(location) {
-    showMessage('');
+    showMessage('Loading weather...');
+    searchBtn.disabled = true;
 
     try {
         displayWeatherData(checkCachedWeatherData(location) || await fetchWeatherData(location));
+        await displayPastWeatherData(location);
+        showMessage('');
     } catch (error) {
         // The city that was already on the page stays there
         showMessage(error.message);
-        return;
+    } finally {
+        searchBtn.disabled = false;
     }
-
-    await displayPastWeatherData(location);
 }
 
 // A form also searches when Enter is pressed
