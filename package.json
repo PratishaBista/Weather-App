@@ -1,0 +1,9 @@
+{
+  "name": "weather-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "test:php": "php tests/weather_test.php"
+  }
+}
